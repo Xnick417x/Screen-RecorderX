@@ -1,5 +1,6 @@
 //! Complete UI state, touch physics, and semantic action outputs for the Rust UI.
 
+use crate::ui::expandable::CardId;
 use crate::ui::theme::UiTheme;
 
 /// Touch event actions matching Android `MotionEvent.ACTION_*`.
@@ -47,6 +48,7 @@ pub enum UiActionId {
     TapAboutKofi = 33,
     TapUpdate = 34,
     DismissUpdate = 35,
+    SetOpenCards = 36,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -70,6 +72,7 @@ pub enum ControlId {
     BtnAboutClose,
     BtnUpdate,
     BtnUpdateClose,
+    CardHeader(CardId),
     ThemeCard(i32),
     AccentSwatch(i32),
     CaptureModeSeg,
@@ -188,6 +191,7 @@ impl ControlId {
             Self::BtnAboutClose => 69,
             Self::BtnUpdate => 70,
             Self::BtnUpdateClose => 71,
+            Self::CardHeader(card) => 72 + card as i32,
         }
     }
 }
@@ -226,6 +230,7 @@ pub struct UiSettingsSnapshot {
     pub countdown_mode: i32,
     pub stop_on_screen_off: bool,
     pub update_available: bool,
+    pub open_cards: i32,
 }
 
 impl Default for UiSettingsSnapshot {
@@ -255,6 +260,7 @@ impl Default for UiSettingsSnapshot {
             countdown_mode: 0,
             stop_on_screen_off: false,
             update_available: false,
+            open_cards: 0,
         }
     }
 }
@@ -301,6 +307,9 @@ impl UiSettingsSnapshot {
         if arr.len() >= 24 {
             self.update_available = arr[23] != 0;
         }
+        if arr.len() >= 25 {
+            self.open_cards = arr[24];
+        }
     }
 }
 
@@ -316,6 +325,9 @@ pub struct UiEngine {
     pub scroll_y: f32,
     pub max_scroll_y: f32,
     pub scroll_vel: f32,
+    pub scroll_target: Option<f32>,
+    pub card_to_reveal: Option<CardId>,
+    pub revealed_bounds: Option<(f32, f32)>,
 
     pub body_top: f32,
     pub body_bottom: f32,
@@ -348,6 +360,9 @@ impl UiEngine {
             scroll_y: 0.0,
             max_scroll_y: 0.0,
             scroll_vel: 0.0,
+            scroll_target: None,
+            card_to_reveal: None,
+            revealed_bounds: None,
             body_top: 300.0,
             body_bottom: 2100.0,
             gesture: GestureMode::Idle,
@@ -402,7 +417,7 @@ impl UiEngine {
             }
 
             // Smooth spring clamp back to [0, max_scroll_y]
-            let target = self.scroll_y.clamp(0.0, self.max_scroll_y);
+            let target = self.scroll_target.unwrap_or(self.scroll_y).clamp(0.0, self.max_scroll_y);
             let diff = target - self.scroll_y;
             if diff.abs() > 0.5 {
                 self.scroll_y += diff * (dt * 18.0).min(1.0);
@@ -410,10 +425,16 @@ impl UiEngine {
                 animating = true;
             } else {
                 self.scroll_y = target;
+                self.scroll_target = None;
             }
         }
 
         animating
+    }
+
+    pub fn needs_next_frame(&self) -> bool {
+        let out_of_range = self.scroll_y > self.max_scroll_y;
+        self.gesture == GestureMode::Idle && (out_of_range || self.scroll_target.is_some())
     }
 
     pub fn dismiss_modal(&mut self) -> bool {
@@ -470,6 +491,7 @@ impl UiEngine {
                 self.last_y = y;
                 self.last_event_ms = event_time_ms;
                 self.scroll_vel = 0.0;
+                self.scroll_target = None;
                 self.gesture = GestureMode::Pressed;
                 self.pressed_control = self.hit_test(x, y).map(|hb| hb.id);
             }
@@ -633,7 +655,11 @@ impl UiEngine {
                 self.about_open = true;
                 None
             }
-            ControlId::BtnGuide => Some(UiAction { id: UiActionId::TapGuide, arg: 0 }),
+            ControlId::BtnGuide => {
+                self.about_open = false;
+                Some(UiAction { id: UiActionId::TapGuide, arg: 0 })
+            }
+            ControlId::CardHeader(card) => Some(self.toggle_card(card)),
             ControlId::BtnSource => Some(UiAction { id: UiActionId::TapSource, arg: 0 }),
             ControlId::AboutBackdrop | ControlId::BtnAboutClose => {
                 self.about_open = false;
@@ -720,7 +746,10 @@ impl UiEngine {
             if self.about_open {
                 if !matches!(
                     hb.id,
-                    ControlId::BtnAboutGithub | ControlId::BtnAboutKofi | ControlId::BtnAboutClose
+                    ControlId::BtnGuide
+                        | ControlId::BtnAboutGithub
+                        | ControlId::BtnAboutKofi
+                        | ControlId::BtnAboutClose
                 ) {
                     continue;
                 }
@@ -788,6 +817,7 @@ fn is_modal_control(id: ControlId) -> bool {
         id,
         ControlId::AboutBackdrop
             | ControlId::AboutCard
+            | ControlId::BtnGuide
             | ControlId::BtnAboutGithub
             | ControlId::BtnAboutKofi
             | ControlId::BtnAboutClose

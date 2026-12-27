@@ -147,7 +147,7 @@ pub unsafe extern "C" fn Java_com_zygisk_1enc_RecorderX_RustUiBridge_nativeUiSyn
     let Some(ui) = ui_mut(handle) else {
         return;
     };
-    let mut buf = [0i32; 24];
+    let mut buf = [0i32; 25];
     let n = jni_read_int_array(env, state_ints, &mut buf);
     ui.settings.apply_ints(&buf[..n]);
 }
@@ -188,8 +188,9 @@ pub unsafe extern "C" fn Java_com_zygisk_1enc_RecorderX_RustUiBridge_nativeUiTic
     let Some(ui) = ui_mut(handle) else {
         return 0;
     };
-    let needs_next = ui.tick(dt_ms);
+    let animating = ui.tick(dt_ms);
     ui.layout_and_draw();
+    let needs_next = animating || ui.needs_next_frame();
 
     let bytes = ui.draw_list.as_bytes();
     let Some(dst) = jni_direct_buffer_mut(env, out_direct_buf) else {

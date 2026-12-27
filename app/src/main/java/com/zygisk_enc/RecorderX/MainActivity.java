@@ -80,7 +80,7 @@ public class MainActivity extends AppCompatActivity {
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final List<Dialog> openDialogs = new ArrayList<>();
-    private final int[] stateInts = new int[24];
+    private final int[] stateInts = new int[25];
 
     private boolean isRecordingState = false;
     private final RecorderService.RecordingStateListener stateListener = recording -> {
@@ -244,8 +244,8 @@ public class MainActivity extends AppCompatActivity {
         String dynLabel = getString(R.string.option_dyn);
 
         rustUiView.setString(0, getString(R.string.header_brand_title));
-        rustUiView.setString(2, getString(R.string.widget_btn_last));
-        rustUiView.setString(3, getString(R.string.btn_lang_short));
+        rustUiView.setString(2, getString(R.string.recordings_browser_title));
+        rustUiView.setString(3, getString(R.string.btn_language));
         rustUiView.setString(4, getString(R.string.btn_guide));
         rustUiView.setString(5, getString(R.string.btn_view_source));
 
@@ -382,6 +382,7 @@ public class MainActivity extends AppCompatActivity {
         stateInts[21] = settings.getCountdownMode();
         stateInts[22] = settings.isStopOnScreenOff() ? 1 : 0;
         stateInts[23] = updateBanner.isShown() ? 1 : 0;
+        stateInts[24] = settings.getOpenCards();
 
         rustUiView.setString(1, buildLiveSpecText());
         int[] cropDims = settings.getCropAreaDimensions(2, 2);
@@ -530,6 +531,9 @@ public class MainActivity extends AppCompatActivity {
                 return;
             case RustUiBridge.ACT_TAP_ABOUT_KOFI:
                 openExternalUrl(URL_KOFI);
+                return;
+            case RustUiBridge.ACT_SET_OPEN_CARDS:
+                settings.setOpenCards(arg);
                 return;
             case RustUiBridge.ACT_TAP_UPDATE:
                 updateBanner.openStore();

@@ -66,6 +66,13 @@ public class SettingsManagerTest {
     }
 
     @Test
+    public void cardsStartClosedAndOpenOnesAreRemembered() {
+        assertEquals(0, settingsManager.getOpenCards());
+        settingsManager.setOpenCards(5);
+        assertEquals(5, new SettingsManager(context).getOpenCards());
+    }
+
+    @Test
     public void outOfRangeFpsAndBitrateFallBackSafely() {
         context.getSharedPreferences("recorderx_settings", Context.MODE_PRIVATE)
                 .edit()

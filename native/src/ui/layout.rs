@@ -6,8 +6,12 @@
 use crate::ui::commands::{
     StrId, ALIGN_CENTER, ALIGN_LEFT, ALIGN_RIGHT, WEIGHT_BOLD, WEIGHT_MONO_BOLD, WEIGHT_REGULAR,
 };
+use crate::ui::expandable::{CardId, BOTTOM_TOGGLE_H_DP, COLLAPSED_H_DP};
+use crate::ui::header::HEADER_H_DP;
 use crate::ui::state::{ControlId, HitBox, UiEngine};
 use crate::ui::theme::{blend, with_alpha, ThemePalette, UiTheme, ACCENT_PALETTE};
+
+const CARD_GAP_DP: f32 = 10.0;
 
 impl UiEngine {
     /// Performs full layout + command encoding for the current frame.
@@ -66,7 +70,7 @@ impl UiEngine {
         }
 
         // Compute pinned header & bottom dock geometry
-        let header_h = self.top_inset + self.dp(108.0);
+        let header_h = self.top_inset + self.dp(HEADER_H_DP);
         let dock_h = self.bottom_inset + self.dp(82.0) + self.update_banner_space();
         self.body_top = header_h;
         self.body_bottom = (h - dock_h).max(header_h + self.dp(100.0));
@@ -75,30 +79,31 @@ impl UiEngine {
         self.draw_list
             .clip_rect(0.0, self.body_top, w, self.body_bottom - self.body_top);
 
-        let start_y = self.body_top + self.dp(12.0) - self.scroll_y;
+        let start_y = self.body_top + self.dp(CARD_GAP_DP) - self.scroll_y;
         let mut y = start_y;
 
         y = self.draw_capture_card(pad, y, content_w, &pal);
-        y += self.dp(14.0);
+        y += self.dp(CARD_GAP_DP);
 
         y = self.draw_video_card(pad, y, content_w, &pal);
-        y += self.dp(14.0);
+        y += self.dp(CARD_GAP_DP);
 
         y = self.draw_audio_card(pad, y, content_w, &pal);
-        y += self.dp(14.0);
+        y += self.dp(CARD_GAP_DP);
 
         y = self.draw_tools_card(pad, y, content_w, &pal);
-        y += self.dp(14.0);
+        y += self.dp(CARD_GAP_DP);
 
         y = self.draw_storage_card(pad, y, content_w, &pal);
-        y += self.dp(14.0);
+        y += self.dp(CARD_GAP_DP);
 
         y = self.draw_appearance_card(pad, y, content_w, &pal);
-        y += self.dp(22.0);
+        y += self.dp(14.0);
 
         let total_content_h = (y - start_y).max(0.0);
         let viewport_body_h = (self.body_bottom - self.body_top).max(1.0);
-        self.max_scroll_y = (total_content_h - viewport_body_h + self.dp(12.0)).max(0.0);
+        self.max_scroll_y = (total_content_h - viewport_body_h + self.dp(CARD_GAP_DP)).max(0.0);
+        self.aim_scroll_at_revealed_card();
 
         self.draw_list.restore_clip();
 
@@ -121,165 +126,6 @@ impl UiEngine {
                 hb.x = w - (hb.x + hb.w);
             }
         }
-    }
-
-    fn draw_header(&mut self, pad: f32, content_w: f32, header_h: f32, pal: &ThemePalette) {
-        self.draw_list
-            .round_rect(0.0, 0.0, self.width, header_h, 0.0, pal.header_bg, 0, 0.0);
-        self.draw_list.line(
-            0.0,
-            header_h - self.dp(1.0),
-            self.width,
-            header_h - self.dp(1.0),
-            pal.card_stroke,
-            self.dp(1.0),
-        );
-
-        let top_row_y = self.top_inset + self.dp(12.0);
-
-        // Compact top-right utility pills: [ABOUT] [LANG] [GUIDE] [LAST]
-        let pill_h = self.dp(30.0);
-        let pill_y = top_row_y + self.dp(5.0);
-        let gap = self.dp(4.0);
-        let right_edge = pad + content_w;
-
-        let rec_w = self.dp(44.0);
-        let rec_x = right_edge - rec_w;
-        self.draw_header_pill(
-            rec_x,
-            pill_y,
-            rec_w,
-            pill_h,
-            StrId::BtnRecordings,
-            ControlId::BtnRecordings,
-            pal,
-        );
-
-        let guide_w = self.dp(46.0);
-        let guide_x = rec_x - gap - guide_w;
-        self.draw_header_pill(
-            guide_x,
-            pill_y,
-            guide_w,
-            pill_h,
-            StrId::BtnGuide,
-            ControlId::BtnGuide,
-            pal,
-        );
-
-        let lang_w = self.dp(42.0);
-        let lang_x = guide_x - gap - lang_w;
-        self.draw_header_pill(
-            lang_x,
-            pill_y,
-            lang_w,
-            pill_h,
-            StrId::BtnLang,
-            ControlId::BtnLang,
-            pal,
-        );
-
-        let about_w = self.dp(46.0);
-        let about_x = lang_x - gap - about_w;
-        self.draw_header_pill(
-            about_x,
-            pill_y,
-            about_w,
-            pill_h,
-            StrId::BtnAbout,
-            ControlId::BtnAbout,
-            pal,
-        );
-
-        // Compact brand title ("Screen RecorderX") + Rust NDK badge sized cleanly up to ABOUT pill
-        let title_max_w = (about_x - pad - self.dp(6.0)).max(self.dp(116.0));
-        self.draw_list.text(
-            pad,
-            top_row_y + self.dp(19.0),
-            title_max_w,
-            self.dp(15.0),
-            pal.accent,
-            ALIGN_LEFT,
-            WEIGHT_BOLD,
-            StrId::AppTitle,
-        );
-        self.draw_list.text(
-            pad,
-            top_row_y + self.dp(35.0),
-            title_max_w,
-            self.dp(9.5),
-            pal.text_muted,
-            ALIGN_LEFT,
-            WEIGHT_MONO_BOLD,
-            StrId::EngineBadge,
-        );
-
-        // Live Spec Telemetry Pill (full width below title row)
-        let spec_y = self.top_inset + self.dp(60.0);
-        let spec_h = self.dp(36.0);
-        self.draw_list.round_rect(
-            pad,
-            spec_y,
-            content_w,
-            spec_h,
-            self.dp(pal.pill_radius_dp),
-            pal.pill_bg,
-            pal.pill_stroke,
-            self.dp(1.2),
-        );
-        self.draw_list.text(
-            pad + content_w * 0.5,
-            spec_y + spec_h * 0.64,
-            content_w - self.dp(16.0),
-            self.dp(12.0),
-            pal.text_primary,
-            ALIGN_CENTER,
-            WEIGHT_MONO_BOLD,
-            StrId::LiveSpec,
-        );
-    }
-
-    #[allow(clippy::too_many_arguments)]
-    fn draw_header_pill(
-        &mut self,
-        x: f32,
-        y: f32,
-        w: f32,
-        h: f32,
-        label: StrId,
-        id: ControlId,
-        pal: &ThemePalette,
-    ) {
-        let pressed = self.pressed_control == Some(id);
-        self.draw_list.round_rect(
-            x,
-            y,
-            w,
-            h,
-            self.dp(8.5),
-            if pressed { pal.accent_soft } else { pal.pill_bg },
-            pal.pill_stroke,
-            self.dp(1.1),
-        );
-        self.draw_list.text(
-            x + w * 0.5,
-            y + h * 0.64,
-            w - self.dp(4.0),
-            self.dp(9.5),
-            pal.text_primary,
-            ALIGN_CENTER,
-            WEIGHT_BOLD,
-            label,
-        );
-        self.hit_boxes.push(HitBox {
-            x,
-            y,
-            w,
-            h,
-            id,
-            stops: 0,
-            pinned: true,
-        });
     }
 
     fn draw_about_modal(&mut self, content_w: f32, pal: &ThemePalette) {
@@ -492,42 +338,14 @@ impl UiEngine {
             self.dp(1.0),
         );
 
-        // Stacked full-width GitHub + Ko-fi footer pills (no unused 3rd footer pill)
         cy += self.dp(14.0);
         let btn_h = self.dp(38.0);
         let btn_gap = self.dp(9.0);
         let btn_r = self.dp(pal.pill_radius_dp.min(11.0));
-
-        let gh_pressed = self.pressed_control == Some(ControlId::BtnAboutGithub);
-        self.draw_list.round_rect(
-            inner_x,
-            cy,
-            inner_w,
-            btn_h,
-            btn_r,
-            if gh_pressed { pal.accent_soft } else { pal.pill_bg },
-            pal.pill_stroke,
-            self.dp(1.2),
-        );
-        self.draw_list.text(
-            inner_x + inner_w * 0.5,
-            cy + btn_h * 0.63,
-            inner_w - self.dp(12.0),
-            self.dp(12.0),
-            pal.text_primary,
-            ALIGN_CENTER,
-            WEIGHT_BOLD,
-            StrId::AboutBtnGithub,
-        );
-        self.hit_boxes.push(HitBox {
-            x: inner_x,
-            y: cy,
-            w: inner_w,
-            h: btn_h,
-            id: ControlId::BtnAboutGithub,
-            stops: 0,
-            pinned: true,
-        });
+        let half_w = (inner_w - btn_gap) * 0.5;
+        let github_x = inner_x + half_w + btn_gap;
+        self.draw_about_button((inner_x, cy, half_w, btn_h), StrId::BtnGuide, ControlId::BtnGuide, pal);
+        self.draw_about_button((github_x, cy, half_w, btn_h), StrId::AboutBtnGithub, ControlId::BtnAboutGithub, pal);
 
         cy += btn_h + btn_gap;
         let kofi_pressed = self.pressed_control == Some(ControlId::BtnAboutKofi);
@@ -563,6 +381,23 @@ impl UiEngine {
             stops: 0,
             pinned: true,
         });
+    }
+
+    fn draw_about_button(
+        &mut self,
+        (x, y, w, h): (f32, f32, f32, f32),
+        label: StrId,
+        id: ControlId,
+        pal: &ThemePalette,
+    ) {
+        let fill = if self.pressed_control == Some(id) { pal.accent_soft } else { pal.pill_bg };
+        let radius = self.dp(pal.pill_radius_dp.min(11.0));
+        self.draw_list
+            .round_rect(x, y, w, h, radius, fill, pal.pill_stroke, self.dp(1.2));
+        let (cx, text_y, max_w) = (x + w * 0.5, y + h * 0.63, w - self.dp(12.0));
+        self.draw_list
+            .text(cx, text_y, max_w, self.dp(12.0), pal.text_primary, ALIGN_CENTER, WEIGHT_BOLD, label);
+        self.hit_boxes.push(HitBox { x, y, w, h, id, stops: 0, pinned: true });
     }
 
     fn draw_bottom_dock(&mut self, pad: f32, content_w: f32, dock_h: f32, pal: &ThemePalette) {
@@ -668,7 +503,13 @@ impl UiEngine {
         });
     }
 
-    fn begin_card(&mut self, x: f32, y: f32, w: f32, h: f32, title: StrId, pal: &ThemePalette) -> f32 {
+    pub(super) fn begin_card(&mut self, x: f32, y: f32, w: f32, h: f32, title: StrId, pal: &ThemePalette) -> f32 {
+        self.draw_card_frame(x, y, w, h, pal);
+        self.draw_card_title(x, y, w - self.dp(32.0), title, pal);
+        y + self.dp(40.0)
+    }
+
+    pub(super) fn draw_card_frame(&mut self, x: f32, y: f32, w: f32, h: f32, pal: &ThemePalette) {
         let radius = self.dp(pal.card_radius_dp);
         self.draw_list.gradient_round_rect(
             x,
@@ -703,22 +544,28 @@ impl UiEngine {
                 self.dp(1.0),
             );
         }
+    }
+
+    pub(super) fn draw_card_title(&mut self, x: f32, y: f32, max_w: f32, title: StrId, pal: &ThemePalette) {
         self.draw_list.text(
             x + self.dp(16.0),
             y + self.dp(26.0),
-            w - self.dp(32.0),
+            max_w,
             self.dp(11.0),
             pal.accent,
             ALIGN_LEFT,
             WEIGHT_MONO_BOLD,
             title,
         );
-        y + self.dp(40.0)
     }
 
     fn draw_appearance_card(&mut self, x: f32, y: f32, w: f32, pal: &ThemePalette) -> f32 {
-        let card_h = self.dp(166.0);
-        let mut cy = self.begin_card(x, y, w, card_h, StrId::SecAppearance, pal);
+        let open = self.is_card_open(CardId::Appearance);
+        let card_h = if open { self.dp(166.0) } else { self.dp(COLLAPSED_H_DP) };
+        let mut cy = self.begin_expandable_card((x, y, w, card_h), CardId::Appearance, pal);
+        if !open {
+            return y + card_h;
+        }
 
         let inner_x = x + self.dp(14.0);
         let inner_w = w - self.dp(28.0);
@@ -809,8 +656,11 @@ impl UiEngine {
 
     fn draw_capture_card(&mut self, x: f32, y: f32, w: f32, pal: &ThemePalette) -> f32 {
         let show_crop = self.settings.capture_mode == 2;
-        let card_h = self.dp(if show_crop { 388.0 } else { 330.0 });
-        let mut cy = self.begin_card(x, y, w, card_h, StrId::SecCapture, pal);
+        let open = self.is_card_open(CardId::Capture);
+        let crop_h = if show_crop { 56.0 } else { 0.0 };
+        let switches_h = if open { 146.0 } else { 0.0 };
+        let card_h = self.dp(168.0 + crop_h + switches_h + BOTTOM_TOGGLE_H_DP);
+        let mut cy = self.begin_bottom_toggle_card((x, y, w, card_h), CardId::Capture, pal);
         let ix = x + self.dp(14.0);
         let iw = w - self.dp(28.0);
 
@@ -849,6 +699,9 @@ impl UiEngine {
             ControlId::CountdownSeg,
             pal,
         );
+        if !open {
+            return y + card_h;
+        }
 
         cy += self.dp(8.0);
         cy = self.draw_switch_row(
@@ -1047,8 +900,12 @@ impl UiEngine {
     }
 
     fn draw_storage_card(&mut self, x: f32, y: f32, w: f32, pal: &ThemePalette) -> f32 {
-        let card_h = self.dp(192.0);
-        let mut cy = self.begin_card(x, y, w, card_h, StrId::SecStorage, pal);
+        let open = self.is_card_open(CardId::Storage);
+        let card_h = if open { self.dp(192.0) } else { self.dp(COLLAPSED_H_DP) };
+        let mut cy = self.begin_expandable_card((x, y, w, card_h), CardId::Storage, pal);
+        if !open {
+            return y + card_h;
+        }
         let ix = x + self.dp(14.0);
         let iw = w - self.dp(28.0);
 
@@ -1147,8 +1004,12 @@ impl UiEngine {
 
     fn draw_tools_card(&mut self, x: f32, y: f32, w: f32, pal: &ThemePalette) -> f32 {
         let note_h = self.overlay_note_h.max(self.dp(14.0));
-        let card_h = self.dp(384.0) + note_h;
-        let mut cy = self.begin_card(x, y, w, card_h, StrId::SecTools, pal);
+        let open = self.is_card_open(CardId::Tools);
+        let card_h = if open { self.dp(384.0) + note_h } else { self.dp(COLLAPSED_H_DP) };
+        let mut cy = self.begin_expandable_card((x, y, w, card_h), CardId::Tools, pal);
+        if !open {
+            return y + card_h;
+        }
         let ix = x + self.dp(14.0);
         let iw = w - self.dp(28.0);
 
@@ -1630,6 +1491,7 @@ mod tests {
         let mut ui = UiEngine::new();
         ui.set_viewport(1272.0, 2772.0, 3.0, 141.0, 131.0);
         ui.overlay_note_h = 60.0;
+        ui.settings.open_cards = 1 << CardId::Tools as i32;
         ui.layout_and_draw();
         let top = |ui: &UiEngine, id| ui.hit_boxes.iter().find(|h| h.id == id).unwrap().y;
         let overlay = top(&ui, ControlId::SwitchStatsOverlay);
@@ -1666,6 +1528,8 @@ mod tests {
         assert!(drag_acts.iter().any(|a| a.id == UiActionId::SetResolution && a.arg == 5));
         ui.handle_touch(TOUCH_UP, res.x + res.w * 0.95, ry, 260);
 
+        ui.settings.open_cards = 1 << CardId::Appearance as i32;
+        ui.layout_and_draw();
         // Scroll to the bottom and tap FROST theme card in Appearance
         ui.scroll_y = ui.max_scroll_y;
         ui.layout_and_draw();
@@ -1688,6 +1552,7 @@ mod tests {
         ui.set_viewport(1200.0, 2600.0, 3.0, 120.0, 120.0);
         ui.settings.codec = 1; // HEVC -> shows HDR switch
         ui.settings.audio_source = 3; // SYS+MIC -> shows Mix Balance
+        ui.settings.open_cards = 1 << CardId::Capture as i32;
         ui.layout_and_draw();
         let ltr_rec = ui
             .hit_boxes
@@ -1717,7 +1582,7 @@ mod tests {
     }
 
     #[test]
-    fn about_pill_opens_themed_modal_with_links_and_dismisses_cleanly() {
+    fn about_icon_opens_themed_modal_with_links_and_dismisses_cleanly() {
         let mut ui = UiEngine::new();
         ui.set_viewport(1200.0, 2600.0, 3.0, 120.0, 120.0);
         ui.settings.theme = UiTheme::Frost;
@@ -1728,7 +1593,7 @@ mod tests {
             .iter()
             .find(|h| h.id == ControlId::BtnAbout)
             .copied()
-            .expect("ABOUT pill hit box missing");
+            .expect("about icon hit box missing");
         let ax = about.x + about.w * 0.5;
         let ay = about.y + about.h * 0.5;
         assert!(ui.handle_touch(TOUCH_DOWN, ax, ay, 10).is_empty());
@@ -1736,9 +1601,9 @@ mod tests {
         assert!(ui.about_open);
 
         ui.layout_and_draw();
-        // While open, a11y only exposes modal buttons (GitHub, Ko-fi, Close)
+        // While open, a11y only exposes modal buttons (Guide, GitHub, Ko-fi, Close)
         let modal_nodes = ui.visible_a11y_nodes();
-        assert_eq!(modal_nodes.len(), 15);
+        assert_eq!(modal_nodes.len(), 20);
 
         let gh = ui
             .hit_boxes
@@ -1765,6 +1630,19 @@ mod tests {
         // Tapping backdrop outside the modal dismisses it
         ui.handle_touch(TOUCH_DOWN, 20.0, 20.0, 130);
         ui.handle_touch(TOUCH_UP, 20.0, 20.0, 160);
+        assert!(!ui.about_open);
+    }
+
+    #[test]
+    fn guide_button_in_about_opens_the_guide_and_closes_about() {
+        let mut ui = UiEngine::new();
+        ui.about_open = true;
+        ui.layout_and_draw();
+        let guide = ui.hit_boxes.iter().find(|h| h.id == ControlId::BtnGuide).copied().unwrap();
+        let (x, y) = (guide.x + guide.w * 0.5, guide.y + guide.h * 0.5);
+        ui.handle_touch(TOUCH_DOWN, x, y, 10);
+        let actions = ui.handle_touch(TOUCH_UP, x, y, 40);
+        assert_eq!(actions[0].id, UiActionId::TapGuide);
         assert!(!ui.about_open);
     }
 }

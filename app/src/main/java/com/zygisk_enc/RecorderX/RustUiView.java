@@ -592,7 +592,7 @@ public class RustUiView extends View {
             case 1: return stringTable[2];
             case 2: return stringTable[3];
             case 3: return stringTable[4];
-            case 5: return stringTable[100];
+            case 5: return stringTable[100] + ", " + stringTable[4];
             case 10: return stringTable[7];
             case 11: return stringTable[8];
             case 12: return stringTable[9];
@@ -626,6 +626,10 @@ public class RustUiView extends View {
             case 69: return stringTable[107];
             case 70: return stringTable[108] + ". " + stringTable[109];
             case 71: return stringTable[107];
+            case 72: return stringTable[11];
+            case 73: return stringTable[73];
+            case 74: return stringTable[65];
+            case 75: return stringTable[6];
             default:
                 if (id >= 20 && id < 32) {
                     return stringTable[10] + " " + (id - 19);

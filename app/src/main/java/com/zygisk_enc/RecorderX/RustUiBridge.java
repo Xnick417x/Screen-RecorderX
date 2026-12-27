@@ -62,6 +62,7 @@ public final class RustUiBridge {
     public static final int ACT_TAP_ABOUT_KOFI = 33;
     public static final int ACT_TAP_UPDATE = 34;
     public static final int ACT_DISMISS_UPDATE = 35;
+    public static final int ACT_SET_OPEN_CARDS = 36;
 
     public static final int STR_COUNT = 111;
 

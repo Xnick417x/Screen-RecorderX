@@ -163,6 +163,9 @@ public class SettingsManager {
     public void setStopOnScreenOff(boolean enabled) { prefs.edit().putBoolean("stop_on_screen_off", enabled).apply(); }
     public boolean isStopOnScreenOff() { return prefs.getBoolean("stop_on_screen_off", false); }
 
+    public void setOpenCards(int mask) { prefs.edit().putInt("open_cards", mask).apply(); }
+    public int getOpenCards() { return prefs.getInt("open_cards", 0); }
+
     public void setCaptureMode(int mode) {
         int clamped = Math.max(CAPTURE_MODE_FULL, Math.min(CAPTURE_MODE_CUSTOM_AREA, mode));
         prefs.edit().putInt("capture_mode", clamped).apply();
