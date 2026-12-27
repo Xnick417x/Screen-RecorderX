@@ -1,0 +1,5 @@
+- Cleaner top bar: language, about and recordings are now icons drawn to match each theme
+- The guide now opens from the About popup
+- Settings cards open and close with a tap, so the main screen is shorter. The app remembers which ones you leave open
+- Capture & Controls keeps its main options visible and tucks its switches behind an arrow
+- Links now point to the renamed Screen-RecorderX page on GitHub

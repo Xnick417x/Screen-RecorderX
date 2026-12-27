@@ -18,8 +18,8 @@ android {
         applicationId "com.zygisk_enc.RecorderX.xnick"
         minSdk 29
         targetSdk 36
-        versionCode 20
-        versionName "3.2.3c"
+        versionCode 21
+        versionName "3.2.4"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
