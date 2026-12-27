@@ -47,7 +47,7 @@ import java.util.Locale;
 // Unified thin Android OS shell hosting RecorderX's custom Rust UI
 public class MainActivity extends AppCompatActivity {
     private static final String TAG = "RecorderX_Main";
-    private static final String URL_GITHUB = "https://github.com/Xnick417x/RecorderX";
+    private static final String URL_GITHUB = "https://github.com/Xnick417x/Screen-RecorderX";
     private static final String URL_KOFI = "https://ko-fi.com/xnick417x";
     private static final int SCREEN_CAPTURE_REQUEST_CODE = 1001;
     private static final int PERMISSION_REQUEST_CODE = 1002;

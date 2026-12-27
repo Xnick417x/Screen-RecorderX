@@ -3,7 +3,7 @@
 **Effective Date:** December 19, 2026  
 **Developer:** Xnick417x  
 **Package ID:** `com.zygisk_enc.RecorderX.xnick`  
-**Source Code:** https://github.com/Xnick417x/RecorderX
+**Source Code:** https://github.com/Xnick417x/Screen-RecorderX
 
 ## Summary
 **Screen RecorderX does not collect, store, transmit, or share any personal data.**
@@ -31,8 +31,8 @@ Screen RecorderX requests only the local Android permissions required for user-i
 Screen RecorderX does not collect personal information from anyone, including children under the age of 13.
 
 ## Open Source Verification
-Screen RecorderX is open source under the Apache License 2.0. Anyone can inspect the complete source code at https://github.com/Xnick417x/RecorderX.
+Screen RecorderX is open source under the Apache License 2.0. Anyone can inspect the complete source code at https://github.com/Xnick417x/Screen-RecorderX.
 
 ## Contact
 If you have questions about this Privacy Policy, please open an issue on GitHub:  
-https://github.com/Xnick417x/RecorderX/issues
+https://github.com/Xnick417x/Screen-RecorderX/issues

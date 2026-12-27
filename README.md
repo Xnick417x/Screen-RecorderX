@@ -4,13 +4,13 @@
   <img src=".github/assets/iconz.png" width="256" height="256" />
   <br>
 
-  [![Latest Version](https://img.shields.io/badge/Version-v3.2.3c-10B981?style=flat&logo=github&logoColor=white)](https://github.com/Xnick417x/RecorderX/releases)
+  [![Latest Version](https://img.shields.io/badge/Version-v3.2.3c-10B981?style=flat&logo=github&logoColor=white)](https://github.com/Xnick417x/Screen-RecorderX/releases)
   ![Rust Rewrite](https://img.shields.io/badge/Rust-Rewrite-DEA584?style=flat&logo=rust&logoColor=black)
   ![Java](https://img.shields.io/badge/Java-21-ED8B00?style=flat&logo=openjdk&logoColor=white)
   ![Android](https://img.shields.io/badge/API-29%2B-3DDC84?style=flat&logo=android&logoColor=white)
   [![License](https://img.shields.io/badge/License-Apache_2.0-blue?style=flat&logo=apache&logoColor=white)](LICENSE)
   [![Ko-fi](https://img.shields.io/badge/Support_on-Ko--fi-FF5E5B?style=flat&logo=ko-fi&logoColor=white)](https://ko-fi.com/xnick417x)
-  <img alt="GitHub Downloads (all assets, all releases)" src="https://img.shields.io/github/downloads/Xnick417x/RecorderX/total">
+  <img alt="GitHub Downloads (all assets, all releases)" src="https://img.shields.io/github/downloads/Xnick417x/Screen-RecorderX/total">
 
 </div>
 
@@ -74,7 +74,7 @@ https://github.com/user-attachments/assets/924a5939-d5fe-4549-a741-d51d3577d021
 
 ## Build Requirements
 
-1. Clone: `git clone https://github.com/Xnick417x/RecorderX.git`
+1. Clone: `git clone https://github.com/Xnick417x/Screen-RecorderX.git`
 2. Environment: JDK 21, Rust toolchain (`aarch64-linux-android` + `armv7-linux-androideabi` targets), Android SDK + NDK.
 3. SDK: `minSdk 29` (Android 10), `compileSdk` & `targetSdk 36` (Android 16), 16 KB ELF page-aligned `arm64-v8a`.
 4. Build native engine:
@@ -115,7 +115,7 @@ Built on upstream [**snap24/RecorderX**](https://github.com/snap24/RecorderX), o
 
 ## Available On
 
-<a href="https://github.com/Xnick417x/RecorderX/releases"><img src=".github/assets/badge_github.png" height="60" alt="Get it on GitHub" /></a>
+<a href="https://github.com/Xnick417x/Screen-RecorderX/releases"><img src=".github/assets/badge_github.png" height="60" alt="Get it on GitHub" /></a>
 
 ## License
 <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue?style=for-the-badge&logo=apache" height="40" alt="Apache 2.0"></a>
